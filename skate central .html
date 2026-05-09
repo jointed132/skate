@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skate Central</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --offwhite: #f0ece3;
+      --yellow: #f5d820;
+      --red: #e03030;
+      --concrete: #b8b0a4;
+      --dark-gray: #1a1a1a;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--black);
+      color: var(--offwhite);
+      font-family: 'Barlow Condensed', sans-serif;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* ─── MARQUEE TICKER ─── */
+    .ticker {
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 8px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-inner {
+      display: inline-block;
+      animation: ticker 22s linear infinite;
+    }
+    .ticker-inner span { margin: 0 2rem; }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      border-bottom: 1px solid #222;
+      position: sticky;
+      top: 0;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.1em;
+      color: var(--yellow);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--concrete);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--yellow); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 5rem 3rem 5rem 3rem;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s forwards;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 10vw, 10rem);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      color: var(--offwhite);
+      opacity: 0;
+      animation: fadeUp 0.7s 0.4s forwards;
+    }
+    .hero-title em {
+      font-style: normal;
+      color: var(--yellow);
+      display: block;
+    }
+    .hero-sub {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--concrete);
+      margin-top: 1.5rem;
+      max-width: 380px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.6s forwards;
+    }
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: flex;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.8s forwards;
+    }
+    .btn-primary {
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      padding: 0.9rem 2.5rem;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:hover { transform: translate(-3px,-3px); box-shadow: 5px 5px 0 var(--red); }
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid var(--offwhite);
+      color: var(--offwhite);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      padding: 0.9rem 2.5rem;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.15s, color 0.15s;
+    }
+    .btn-secondary:hover { background: var(--offwhite); color: var(--black); }
+
+    /* Hero right – abstract board illustration */
+    .hero-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .hero-board-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          transparent,
+          transparent 40px,
+          rgba(245,216,32,0.035) 40px,
+          rgba(245,216,32,0.035) 41px
+        );
+    }
+    .board-svg {
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeIn 1s 0.5s forwards;
+      filter: drop-shadow(0 0 60px rgba(245,216,32,0.15));
+    }
+    .hero-number {
+      position: absolute;
+      bottom: 3rem;
+      right: 3rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 14rem;
+      color: rgba(255,255,255,0.03);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* ─── PRODUCTS SECTION ─── */
+    .section-header {
+      padding: 5rem 3rem 2rem;
+      display: flex;
+      align-items: baseline;
+      gap: 2rem;
+      border-top: 1px solid #222;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      letter-spacing: 0.05em;
+    }
+    .section-rule {
+      flex: 1;
+      height: 1px;
+      background: #333;
+    }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--concrete);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: #222;
+      margin: 0 3rem 5rem;
+    }
+
+    .product-card {
+      background: var(--dark-gray);
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s;
+      cursor: pointer;
+    }
+    .product-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--yellow);
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.23,1,0.32,1);
+      z-index: 0;
+    }
+    .product-card:hover::after { transform: translateY(0); }
+    .product-card:hover .product-name,
+    .product-card:hover .product-price,
+    .product-card:hover .product-tag { color: var(--black); }
+    .product-card:hover .product-img-wrap svg path,
+    .product-card:hover .product-img-wrap svg rect,
+    .product-card:hover .product-img-wrap svg ellipse { fill: var(--black) !important; }
+
+    .product-card > * { position: relative; z-index: 1; }
+
+    .product-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .product-img-wrap {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1.5rem 0;
+    }
+    .product-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+    .product-price {
+      font-family: 'Space Mono', monospace;
+      font-size: 1rem;
+      color: var(--concrete);
+      margin-top: 0.5rem;
+      transition: color 0.2s;
+    }
+    .product-corner {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      width: 28px;
+      height: 28px;
+      border-top: 2px solid #333;
+      border-right: 2px solid #333;
+      transition: border-color 0.2s;
+      z-index: 1;
+    }
+    .product-card:hover .product-corner { border-color: var(--black); }
+
+    /* ─── VISIT SECTION ─── */
+    .visit-section {
+      border-top: 1px solid #222;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .visit-info {
+      padding: 5rem 3rem;
+      border-right: 1px solid #222;
+    }
+    .visit-section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 2.5rem;
+    }
+    .visit-section-title span { color: var(--yellow); }
+
+    .detail-block { margin-bottom: 2rem; }
+    .detail-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .detail-value {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--offwhite);
+    }
+    .detail-value a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .detail-value a:hover { color: var(--yellow); }
+
+    .hours-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem 2rem;
+      margin-top: 0.5rem;
+    }
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      color: var(--concrete);
+      font-weight: 600;
+    }
+    .hours-row .day { color: var(--offwhite); }
+
+    /* Map panel */
+    .visit-map {
+      background: var(--dark-gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 400px;
+    }
+    .map-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(#333 1px, transparent 1px),
+        linear-gradient(90deg, #333 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.4;
+    }
+    .map-pin-group {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+    .map-pin {
+      width: 56px;
+      height: 56px;
+      background: var(--yellow);
+      clip-path: polygon(50% 100%, 0% 30%, 18% 0%, 82% 0%, 100% 30%);
+      animation: pinBounce 2s ease-in-out infinite;
+    }
+    @keyframes pinBounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+    .map-label {
+      background: var(--black);
+      border: 1px solid #333;
+      padding: 0.8rem 1.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--offwhite);
+      text-align: center;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid #222;
+      padding: 2rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+      color: var(--yellow);
+    }
+    .footer-copy {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: #444;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .products-grid { grid-template-columns: 1fr; margin: 0 1.5rem 3rem; }
+      .visit-section { grid-template-columns: 1fr; }
+      .visit-info { border-right: none; border-bottom: 1px solid #222; }
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .section-header { padding: 3rem 1.5rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span>★ FREE SHIPPING OVER $75</span>
+    <span>★ NEW DECKS JUST DROPPED</span>
+    <span>★ MINNEAPOLIS'S #1 SKATE SHOP</span>
+    <span>★ BEARINGS RESTOCK IN STOCK NOW</span>
+    <span>★ FREE SHIPPING OVER $75</span>
+    <span>★ NEW DECKS JUST DROPPED</span>
+    <span>★ MINNEAPOLIS'S #1 SKATE SHOP</span>
+    <span>★ BEARINGS RESTOCK IN STOCK NOW</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Skate Central</a>
+  <ul class="nav-links">
+    <li><a href="#">Shop</a></li>
+    <li><a href="#">Brands</a></li>
+    <li><a href="#">Team</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">// Minneapolis, MN — Est. 2024</p>
+    <h1 class="hero-title">
+      Skate
+      <em>Central</em>
+    </h1>
+    <p class="hero-sub">Your one stop shop for the best boards and gear. No fluff. Just skating.</p>
+    <div class="hero-cta">
+      <a href="#products" class="btn-primary">Shop Now</a>
+      <a href="#visit" class="btn-secondary">Find Us</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-board-bg"></div>
+    <!-- Stylized deck illustration -->
+    <svg class="board-svg" width="220" height="520" viewBox="0 0 220 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Deck body -->
+      <rect x="55" y="60" width="110" height="400" rx="30" fill="#1e1e1e"/>
+      <!-- Nose kick -->
+      <ellipse cx="110" cy="65" rx="42" ry="18" fill="#252525"/>
+      <!-- Tail kick -->
+      <ellipse cx="110" cy="455" rx="42" ry="18" fill="#252525"/>
+      <!-- Graphic stripe -->
+      <rect x="55" y="180" width="110" height="160" fill="none"/>
+      <rect x="55" y="200" width="110" height="4" fill="#f5d820" opacity="0.7"/>
+      <rect x="55" y="316" width="110" height="4" fill="#f5d820" opacity="0.7"/>
+      <!-- Center graphic: X -->
+      <line x1="75" y1="230" x2="145" y2="310" stroke="#e03030" stroke-width="8" stroke-linecap="round"/>
+      <line x1="145" y1="230" x2="75" y2="310" stroke="#e03030" stroke-width="8" stroke-linecap="round"/>
+      <!-- Trucks -->
+      <rect x="42" y="118" width="136" height="18" rx="9" fill="#888"/>
+      <rect x="42" y="384" width="136" height="18" rx="9" fill="#888"/>
+      <!-- Wheels -->
+      <ellipse cx="65" cy="127" rx="16" ry="16" fill="#ccc"/>
+      <ellipse cx="155" cy="127" rx="16" ry="16" fill="#ccc"/>
+      <ellipse cx="65" cy="393" rx="16" ry="16" fill="#ccc"/>
+      <ellipse cx="155" cy="393" rx="16" ry="16" fill="#ccc"/>
+      <!-- Wheel highlights -->
+      <ellipse cx="65" cy="127" rx="7" ry="7" fill="#f0ece3"/>
+      <ellipse cx="155" cy="127" rx="7" ry="7" fill="#f0ece3"/>
+      <ellipse cx="65" cy="393" rx="7" ry="7" fill="#f0ece3"/>
+      <ellipse cx="155" cy="393" rx="7" ry="7" fill="#f0ece3"/>
+    </svg>
+    <div class="hero-number">01</div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-header">
+    <h2 class="section-title">Featured Gear</h2>
+    <div class="section-rule"></div>
+    <span class="section-label">SS '25 Collection</span>
+  </div>
+
+  <div class="products-grid">
+    <!-- Card 1 -->
+    <div class="product-card">
+      <div class="product-corner"></div>
+      <p class="product-tag">★ Best Seller</p>
+      <div class="product-img-wrap">
+        <svg width="80" height="200" viewBox="0 0 80 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="14" width="40" height="172" rx="12" fill="#2a2a2a"/>
+          <ellipse cx="40" cy="20" rx="16" ry="7" fill="#333"/>
+          <ellipse cx="40" cy="180" rx="16" ry="7" fill="#333"/>
+          <rect x="12" y="44" width="56" height="7" rx="3.5" fill="#777"/>
+          <rect x="12" y="149" width="56" height="7" rx="3.5" fill="#777"/>
+          <ellipse cx="22" cy="47" rx="6" ry="6" fill="#aaa"/>
+          <ellipse cx="58" cy="47" rx="6" ry="6" fill="#aaa"/>
+          <ellipse cx="22" cy="153" rx="6" ry="6" fill="#aaa"/>
+          <ellipse cx="58" cy="153" rx="6" ry="6" fill="#aaa"/>
+          <line x1="30" y1="80" x2="50" y2="120" stroke="#f5d820" stroke-width="3" stroke-linecap="round"/>
+          <line x1="50" y1="80" x2="30" y2="120" stroke="#f5d820" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="product-name">Pro Street Deck</p>
+      <p class="product-price">$89.99</p>
+    </div>
+    <!-- Card 2 -->
+    <div class="product-card">
+      <div class="product-corner"></div>
+      <p class="product-tag">◆ New Arrival</p>
+      <div class="product-img-wrap">
+        <svg width="140" height="60" viewBox="0 0 140 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="8" y="20" width="124" height="20" rx="10" fill="#555"/>
+          <ellipse cx="32" cy="30" rx="16" ry="16" fill="#888"/>
+          <ellipse cx="32" cy="30" rx="8" ry="8" fill="#f0ece3"/>
+          <ellipse cx="108" cy="30" rx="16" ry="16" fill="#888"/>
+          <ellipse cx="108" cy="30" rx="8" ry="8" fill="#f0ece3"/>
+          <rect x="28" y="22" width="84" height="16" rx="8" fill="#3a3a3a"/>
+          <rect x="44" y="26" width="52" height="8" rx="4" fill="#f5d820" opacity="0.5"/>
+        </svg>
+      </div>
+      <p class="product-name">Raw Alloy Trucks</p>
+      <p class="product-price">$54.99</p>
+    </div>
+    <!-- Card 3 -->
+    <div class="product-card">
+      <div class="product-corner"></div>
+      <p class="product-tag">— On Sale</p>
+      <div class="product-img-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="60" cy="60" rx="46" ry="46" fill="#2a2a2a"/>
+          <ellipse cx="60" cy="60" rx="46" ry="46" stroke="#444" stroke-width="3"/>
+          <ellipse cx="60" cy="60" rx="28" ry="28" fill="#f0ece3"/>
+          <ellipse cx="60" cy="60" rx="14" ry="14" fill="#2a2a2a"/>
+          <ellipse cx="60" cy="60" rx="5" ry="5" fill="#f5d820"/>
+          <!-- tread lines -->
+          <path d="M14 60 Q20 44 36 36" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+          <path d="M106 60 Q100 76 84 84" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+          <path d="M60 14 Q76 20 84 36" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+          <path d="M60 106 Q44 100 36 84" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="product-name">Street Formula Wheels</p>
+      <p class="product-price"><s style="color:#555;font-size:0.85em">$44.99</s>  $34.99</p>
+    </div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section class="visit-section" id="visit">
+  <div class="visit-info">
+    <h2 class="visit-section-title">Come <span>Find Us</span></h2>
+
+    <div class="detail-block">
+      <p class="detail-label">Location</p>
+      <p class="detail-value">123 Skate Street<br>Minneapolis, MN</p>
+    </div>
+
+    <div class="detail-block">
+      <p class="detail-label">Phone</p>
+      <p class="detail-value"><a href="tel:6125550199">(612) 555-0199</a></p>
+    </div>
+
+    <div class="detail-block">
+      <p class="detail-label">Hours</p>
+      <div class="hours-grid">
+        <div class="hours-row"><span class="day">Mon – Fri</span><span>10am – 8pm</span></div>
+        <div class="hours-row"><span class="day">Saturday</span><span>9am – 9pm</span></div>
+        <div class="hours-row"><span class="day">Sunday</span><span>11am – 6pm</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="visit-map">
+    <div class="map-grid"></div>
+    <div class="map-pin-group">
+      <div class="map-pin"></div>
+      <div class="map-label">
+        SKATE CENTRAL<br>
+        123 SKATE ST, MINNEAPOLIS
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">Skate Central</span>
+  <span class="footer-copy">© 2025 SKATE CENTRAL — MINNEAPOLIS, MN</span>
+</footer>
+
+</body>
+</html>
